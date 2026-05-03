@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0077b6" />
+  <meta name="description" content="Ocean-themed classroom attendance PWA for local use." />
+  <title>DW STPM GEOGRAFI ONLINE TUITION ATTENDANCE RECORD</title>
+  <style>
+    :root {
+      --deep: #023e8a;
+      --sea: #0077b6;
+      --wave: #00b4d8;
+      --aqua: #90e0ef;
+      --foam: #caf0f8;
+      --white: #ffffff;
+      --ink: #083344;
+      --muted: #4b7180;
+      --glass: rgba(255, 255, 255, 0.22);
+      --glass-strong: rgba(255, 255, 255, 0.85);
+      --danger: #ef476f;
+      --success: #06d6a0;
+      --warning: #ffd166;
+      --shadow: 0 22px 70px rgba(2, 62, 138, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(202, 240, 248, 0.9), transparent 26%),
+        radial-gradient(circle at 90% 10%, rgba(0, 180, 216, 0.38), transparent 28%),
+        linear-gradient(135deg, #caf0f8 0%, #90e0ef 30%, #00b4d8 63%, #0077b6 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      left: -10%;
+      width: 120%;
+      height: 190px;
+      border-radius: 45%;
+      background: rgba(255,255,255,0.25);
+      z-index: 0;
+      pointer-events: none;
+      animation: wave 9s ease-in-out infinite alternate;
+    }
+
+    body::before { bottom: -80px; }
+    body::after {
+      bottom: -115px;
+      opacity: .65;
+      animation-duration: 13s;
+      animation-direction: alternate-reverse;
+    }
+
+    @keyframes wave {
+      from { transform: translateX(-2%) rotate(-1deg); }
+      to { transform: translateX(2%) rotate(1.3deg); }
+    }
+
+    .bubbles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -100px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.35);
+      border: 1px solid rgba(255,255,255,.55);
+      animation: rise linear infinite;
+      filter: blur(.1px);
+    }
+
+    @keyframes rise {
+      from { transform: translateY(0) scale(.9); opacity: .1; }
+      20% { opacity: .78; }
+      to { transform: translateY(-115vh) scale(1.25); opacity: 0; }
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.16));
+      border: 1px solid rgba(255,255,255,.5);
+      box-shadow: var(--shadow);
+      border-radius: 34px;
+      padding: 28px;
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "🐬";
+      position: absolute;
+      right: 28px;
+      top: 16px;
+      font-size: 78px;
+      opacity: .2;
+      transform: rotate(-12deg);
+    }
+
+    .badge {
+      width: fit-content;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(255,255,255,.7);
+      color: #075985;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: .2px;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(34px, 6vw, 66px);
+      line-height: .95;
+      color: var(--white);
+      text-shadow: 0 10px 32px rgba(2, 62, 138, .28);
+      letter-spacing: -2px;
+    }
+
+    .hero h1 {
+      color: #003b73;
+      text-shadow: 0 8px 26px rgba(255, 255, 255, .55);
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0;
+      color: #003b73;
+      font-size: 17px;
+      line-height: 1.65;
+      font-weight: 700;
+      text-shadow: 0 4px 18px rgba(255, 255, 255, .45);
+    }
+
+    .date-card {
+      min-width: 230px;
+      align-self: stretch;
+      border-radius: 30px;
+      padding: 22px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .date-card .small { color: var(--muted); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .date-card .date { font-size: 22px; font-weight: 900; color: var(--deep); }
+    .date-card .time { color: var(--sea); font-weight: 800; }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      border-radius: 32px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(255,255,255,.8);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 22px 24px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid rgba(0,119,182,.1);
+    }
+
+    h2 { margin: 0; font-size: 23px; color: var(--deep); }
+    .sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .panel-body { padding: 22px 24px 24px; }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 2px solid transparent;
+      border-radius: 18px;
+      padding: 16px 17px;
+      font: inherit;
+      outline: none;
+      color: var(--ink);
+      background: rgba(255,255,255,.9);
+      box-shadow: inset 0 0 0 1px rgba(0,119,182,.12);
+      transition: .2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--wave);
+      box-shadow: 0 0 0 5px rgba(0,180,216,.18);
+    }
+
+    button {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    button:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(2,62,138,.16); }
+    button:active { transform: translateY(0); }
+
+    .primary { color: #fff; background: linear-gradient(135deg, var(--sea), var(--wave)); }
+    .ghost { color: var(--deep); background: rgba(255,255,255,.7); border: 1px solid rgba(0,119,182,.14); }
+    .danger { color: #fff; background: linear-gradient(135deg, #ef476f, #ff7b9c); }
+    .success { color: #fff; background: linear-gradient(135deg, #06d6a0, #00b4d8); }
+
+    .message {
+      min-height: 22px;
+      margin: 8px 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0 6px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(202,240,248,.85));
+      border: 1px solid rgba(0,119,182,.1);
+      min-height: 110px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat::after {
+      content: attr(data-icon);
+      position: absolute;
+      right: 13px;
+      top: 8px;
+      font-size: 38px;
+      opacity: .16;
+    }
+
+    .stat .label { color: var(--muted); font-weight: 800; font-size: 13px; }
+    .stat .value { font-size: 39px; line-height: 1; margin-top: 10px; color: var(--deep); font-weight: 950; letter-spacing: -1px; }
+
+
+    .summary-dashboard {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(202,240,248,.72));
+      border: 1px solid rgba(0,119,182,.12);
+      box-shadow: 0 10px 24px rgba(0, 75, 110, .06);
+      min-height: 96px;
+    }
+
+    .summary-card .summary-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .summary-card .summary-value {
+      margin-top: 8px;
+      color: var(--deep);
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 950;
+      word-break: break-word;
+    }
+
+    .summary-card .summary-small {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .summary-card.wide { grid-column: span 2; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 24px rgba(0, 67, 92, 0.14);
+      color: #073763;
+      background: rgba(255, 255, 255, 0.86);
+      white-space: nowrap;
+    }
+
+    .status-pill.open {
+      color: #064e3b;
+      background: linear-gradient(135deg, rgba(209, 250, 229, 0.98), rgba(167, 243, 208, 0.92));
+    }
+
+    .status-pill.closed {
+      color: #7f1d1d;
+      background: linear-gradient(135deg, rgba(254, 226, 226, 0.98), rgba(254, 202, 202, 0.92));
+    }
+
+    .attendance-status-card.open {
+      background: linear-gradient(145deg, rgba(210,255,243,.95), rgba(144,224,239,.55));
+    }
+
+    .attendance-status-card.closed {
+      background: linear-gradient(145deg, rgba(255,224,230,.95), rgba(255,183,197,.55));
+      border-color: rgba(239,71,111,.25);
+    }
+
+    .stop-active {
+      background: linear-gradient(135deg, #118ab2, #06d6a0) !important;
+      color: #fff !important;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 160px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .attendance-list {
+      display: grid;
+      gap: 10px;
+      max-height: 500px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .student {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(0,119,182,.1);
+      animation: pop .25s ease both;
+    }
+
+    @keyframes pop {
+      from { transform: scale(.98); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--foam), var(--aqua));
+      color: var(--deep);
+      font-weight: 950;
+      box-shadow: inset 0 0 0 1px rgba(0,119,182,.1);
+    }
+
+    .student-name { font-weight: 900; color: var(--ink); }
+    .student-time { color: var(--muted); font-size: 13px; margin-top: 3px; }
+
+    .mini-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .mini-actions button { padding: 10px 11px; border-radius: 14px; }
+
+    .called-student {
+      border-color: rgba(255, 209, 102, .65);
+      background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255, 241, 180, .72));
+      box-shadow: 0 12px 30px rgba(255, 209, 102, .18);
+    }
+
+    .called-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      margin-top: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, .35);
+      border: 1px solid rgba(255, 209, 102, .7);
+      color: #805300;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .called-btn.active {
+      background: linear-gradient(135deg, #ffd166, #ffe7a3);
+      color: #6b4300;
+      border-color: rgba(128, 83, 0, .18);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 38px 18px;
+      border-radius: 24px;
+      color: var(--muted);
+      background: rgba(255,255,255,.58);
+      border: 1px dashed rgba(0,119,182,.28);
+      line-height: 1.6;
+    }
+
+    .history {
+      margin-top: 20px;
+      grid-column: 1 / -1;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .history-card {
+      padding: 17px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(0,119,182,.1);
+    }
+
+    .history-card strong { color: var(--deep); display: block; margin-bottom: 7px; }
+    .history-card span { color: var(--muted); font-weight: 800; }
+
+
+    .whiteboard-panel {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .whiteboard-panel::after {
+      content: "🫧";
+      position: absolute;
+      right: 22px;
+      bottom: 12px;
+      font-size: 58px;
+      opacity: .12;
+      pointer-events: none;
+    }
+
+    .whiteboard-display {
+      min-height: 170px;
+      word-break: break-word;
+      line-height: 1.7;
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(202,240,248,.82));
+      border: 1px solid rgba(0,119,182,.14);
+      color: #003b73;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+    }
+
+    .whiteboard-display a, .whiteboard-rich-editor a {
+      color: #0066cc;
+      text-decoration: underline;
+      font-weight: 900;
+    }
+
+    .whiteboard-display.empty-board {
+      color: rgba(75,113,128,.8);
+      font-style: italic;
+      font-weight: 750;
+    }
+
+    .whiteboard-editor {
+      margin-top: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .whiteboard-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(0,119,182,.12);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+    }
+
+    .whiteboard-toolbar button,
+    .whiteboard-toolbar select,
+    .whiteboard-toolbar input[type="color"] {
+      min-height: 38px;
+      border: 1px solid rgba(0,119,182,.14);
+      border-radius: 13px;
+      background: rgba(255,255,255,.92);
+      color: var(--deep);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .whiteboard-toolbar button { padding: 8px 11px; }
+    .whiteboard-toolbar select { padding: 8px 10px; max-width: 170px; }
+    .whiteboard-toolbar input[type="color"] { width: 44px; padding: 4px; }
+    .whiteboard-toolbar .tool-label { color: var(--muted); font-size: 12px; font-weight: 900; }
+
+    .whiteboard-toolbar button:hover,
+    .whiteboard-toolbar select:hover,
+    .whiteboard-toolbar input[type="color"]:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0,119,182,.12);
+    }
+
+    .whiteboard-rich-editor {
+      width: 100%;
+      min-height: 260px;
+      overflow: auto;
+      border: 2px solid rgba(0,119,182,.12);
+      border-radius: 22px;
+      padding: 18px;
+      color: var(--deep);
+      outline: none;
+      background: rgba(255,255,255,.93);
+      line-height: 1.65;
+      font-weight: 750;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+    }
+
+    .whiteboard-rich-editor:focus {
+      border-color: var(--wave);
+      box-shadow: 0 0 0 5px rgba(0,180,216,.15);
+    }
+
+    .whiteboard-rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: rgba(75,113,128,.65);
+      font-style: italic;
+      font-weight: 750;
+    }
+
+    .template-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .template-row button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 13px;
+      background: rgba(0,180,216,.12);
+      color: var(--deep);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .template-row button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,119,182,.12); }
+
+    .whiteboard-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .whiteboard-status {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: rgba(255,255,255,.92);
+      font-size: 13px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 28px;
+      padding: 0;
+      width: min(430px, calc(100% - 28px));
+      box-shadow: 0 30px 90px rgba(2,62,138,.35);
+      background: rgba(255,255,255,.95);
+      color: var(--ink);
+    }
+
+    dialog::backdrop { background: rgba(2, 62, 138, .45); backdrop-filter: blur(4px); }
+    .dialog-body { padding: 24px; }
+    .dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+
+    @media (max-width: 860px) {
+      header, main { grid-template-columns: 1fr; }
+      .date-card { min-width: 0; }
+      .hero { padding: 23px; }
+      .stats { grid-template-columns: 1fr; }
+
+      .summary-dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-card.wide { grid-column: span 2; }
+
+      .input-row, .search-row { grid-template-columns: 1fr; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      button { width: 100%; }
+      .mini-actions button { width: auto; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      body::before, body::after, .bubbles, .tools, .input-row, .search-row, .mini-actions, .whiteboard-editor { display: none !important; }
+      .app { width: 100%; padding: 0; }
+      .hero, .date-card, .panel { box-shadow: none; border: 1px solid #ddd; background: #fff; }
+      h1 { color: #023e8a; text-shadow: none; }
+      .hero p { color: #333; }
+    }
+  </style>
+
+  <style>
+    .login-shell {
+      min-height: 100vh;
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 34px 20px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-card {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .login-hero, .login-box {
+      border-radius: 34px;
+      padding: 32px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.8);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-hero {
+      min-height: 470px;
+      color: white;
+      background:
+        linear-gradient(135deg, rgba(2,62,138,.9), rgba(0,180,216,.78)),
+        radial-gradient(circle at 25% 20%, rgba(202,240,248,.65), transparent 30%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .login-hero::after {
+      content: "🐬";
+      position: absolute;
+      right: 26px;
+      bottom: 22px;
+      font-size: 105px;
+      opacity: .25;
+      transform: rotate(-12deg);
+    }
+
+    .login-hero h1 {
+      margin: 14px 0 12px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: .9;
+      letter-spacing: -3px;
+      color: white;
+      text-shadow: 0 10px 30px rgba(0,0,0,.2);
+    }
+
+    .login-hero p {
+      color: rgba(255,255,255,.9);
+      line-height: 1.7;
+      font-weight: 650;
+      max-width: 520px;
+    }
+
+    .login-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+    .login-pill {
+      padding: 10px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.17);
+      border: 1px solid rgba(255,255,255,.28);
+      color: white;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+      padding: 8px;
+      background: rgba(202,240,248,.55);
+      border-radius: 24px;
+      border: 1px solid rgba(0,119,182,.12);
+    }
+
+    .class-mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .class-mode-option {
+      position: relative;
+      display: block;
+      cursor: pointer;
+    }
+
+    .class-mode-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .class-mode-card {
+      min-height: 106px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.75);
+      border: 2px solid rgba(0,119,182,.12);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+      transition: .2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .class-mode-card strong { color: var(--deep); font-size: 17px; }
+    .class-mode-card span { color: var(--muted); font-size: 13px; line-height: 1.35; font-weight: 750; }
+
+    .class-mode-option input:checked + .class-mode-card {
+      border-color: var(--wave);
+      background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(202,240,248,.88));
+      box-shadow: 0 12px 30px rgba(0,119,182,.14);
+      transform: translateY(-1px);
+    }
+
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin-top: 7px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(0,180,216,.12);
+      color: var(--deep);
+      font-size: 12px;
+      font-weight: 900;
+      border: 1px solid rgba(0,119,182,.12);
+    }
+
+    @media (max-width: 560px) {
+      .class-mode-grid { grid-template-columns: 1fr; }
+    }
+
+    .role-tab {
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 12px;
+      background: transparent;
+      color: var(--deep);
+      font-weight: 950;
+      cursor: pointer;
+    }
+
+    .role-tab.active {
+      background: white;
+      box-shadow: 0 12px 28px rgba(0,119,182,.13);
+    }
+
+    .login-form {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .login-form label {
+      display: grid;
+      gap: 7px;
+      color: var(--deep);
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .topbar {
+      margin: 0 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.5);
+      border: 1px solid rgba(255,255,255,.7);
+      backdrop-filter: blur(12px);
+    }
+
+    .role-badge {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      border-radius: 999px;
+      padding: 9px 13px;
+      background: rgba(202,240,248,.78);
+      color: var(--deep);
+      font-weight: 950;
+      border: 1px solid rgba(0,119,182,.12);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .section-nav-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--sea), var(--wave));
+      border-color: transparent;
+    }
+
+    .dashboard-section,
+    .whiteboard-section {
+      display: grid;
+      grid-template-columns: minmax(0, 860px);
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .dashboard-section .panel,
+    .whiteboard-section .panel {
+      min-height: 420px;
+    }
+
+    .section-back-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .student-mode main {
+      grid-template-columns: minmax(0, 760px);
+      justify-content: center;
+    }
+
+    .student-mode .teacher-only { display: none !important; }
+    .student-mode .student-only-note { display: block; }
+    .teacher-mode .student-only-note { display: none; }
+
+    .student-success-card {
+      margin-top: 18px;
+      padding: 17px;
+      border-radius: 22px;
+      background: rgba(6,214,160,.13);
+      border: 1px solid rgba(6,214,160,.25);
+      color: #046b56;
+      font-weight: 850;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+      .login-card { grid-template-columns: 1fr; }
+      .login-hero { min-height: 340px; }
+      .topbar { align-items: stretch; flex-direction: column; }
+      .topbar-actions { width: 100%; display: grid; grid-template-columns: 1fr; }
+      .topbar button { width: 100%; }
+    }
+
+    @media print {
+      .topbar, #loginScreen { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bubbles" aria-hidden="true" id="bubbles"></div>
+
+  <section class="login-shell" id="loginScreen">
+    <div class="login-card">
+      <div class="login-hero">
+        <div>
+          <h1>DW STPM GEOGRAFI<br />ONLINE TUITION<br />ATTENDANCE RECORD</h1>
+          <p>A clean teacher-and-student attendance system. Students only submit their name, while the teacher dashboard controls the attendance records, export, renew, and history.</p>
+          <div class="login-pills">
+            <span class="login-pill">🐠 Student Submit Only</span>
+            <span class="login-pill">🧑‍🏫 Teacher Dashboard</span>
+            <span class="login-pill">📦 Local PWA</span>
+          </div>
+        </div>
+        <p style="margin:0;font-size:13px;opacity:.9;">Data is saved locally in this browser. No server is required.</p>
+      </div>
+
+      <div class="login-box">
+        <div class="badge">🔐 Choose Version</div>
+        <h2 style="margin:14px 0 6px;color:var(--deep);font-size:34px;letter-spacing:-1px;">Login Portal</h2>
+        <p class="sub">Select the correct version before entering the attendance page.</p>
+
+        <div class="role-tabs" aria-label="Choose login role">
+          <button class="role-tab active" id="studentTab" type="button">🐟 Student</button>
+          <button class="role-tab" id="teacherTab" type="button">🧑‍🏫 Teacher</button>
+        </div>
+
+        <div id="studentLoginPanel">
+          <div class="empty" style="text-align:left;">
+            <strong>Student Version</strong><br />Students can only submit their attendance name. They cannot view attendance count, lists, history, or teacher tools.
+
+            <div class="class-mode-grid" role="radiogroup" aria-label="Choose class mode">
+              <label class="class-mode-option">
+                <input type="radio" name="classMode" value="Live" checked />
+                <div class="class-mode-card">
+                  <strong>🔴 Live</strong>
+                  <span>直播上课<br />For students joining the live online class.</span>
+                </div>
+              </label>
+              <label class="class-mode-option">
+                <input type="radio" name="classMode" value="Asynchronous" />
+                <div class="class-mode-card">
+                  <strong>🎬 Asynchronous</strong>
+                  <span>非同步上课<br />For students watching recording / self-learning.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+          <button class="primary" id="studentEnterBtn" type="button" style="margin-top:14px;width:100%;">Enter Student Attendance</button>
+        </div>
+
+        <form class="login-form hidden" id="teacherLoginForm" autocomplete="off">
+          <label>
+            Teacher Username
+            <input id="teacherUsername" type="text" placeholder="Enter username" />
+          </label>
+          <label>
+            Teacher Password
+            <input id="teacherPassword" type="password" placeholder="Enter password" />
+          </label>
+          <button class="primary" type="submit">Login as Teacher</button>
+          <div class="message" id="loginMessage">Teacher login is protected.</div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="app hidden" id="appScreen">
+    <div class="topbar">
+      <span class="role-badge" id="activeRoleLabel">🌊 Attendance Mode</span>
+      <div class="topbar-actions">
+        <button class="ghost section-nav-btn teacher-only" id="summaryNavBtn" type="button">📊 Summary Dashboard</button>
+        <button class="ghost section-nav-btn" id="whiteboardNavBtn" type="button">📝 Class Whiteboard</button>
+        <button class="ghost" id="logoutBtn" type="button">↩️ Back to Login</button>
+      </div>
+    </div>
+
+    <header>
+      <section class="hero">
+        <h1>课堂出席记录</h1>
+        <p id="heroDescription">Students type their names to mark attendance. Teacher mode can view and manage today’s attendance records.</p>
+      </section>
+
+      <aside class="date-card" aria-label="Current date and time">
+        <div class="small">Today</div>
+        <div class="date" id="todayLabel">Loading...</div>
+        <div class="time" id="timeLabel">--:--</div>
+      </aside>
+    </header>
+
+    <main id="attendanceSection">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>🐠 Mark Attendance</h2>
+            <p class="sub">Enter the student name. Different names can submit attendance, but duplicate names for the same day are not allowed.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <form id="attendanceForm" autocomplete="off">
+            <div class="input-row">
+              <input id="nameInput" type="text" placeholder="Type student name here..." maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" inputmode="text" aria-label="Student name" required />
+              <button class="primary" id="submitAttendanceBtn" type="submit">✅ Submit</button>
+            </div>
+          </form>
+          <div class="message" id="message">Ready for today’s class attendance.</div>
+          <div class="student-only-note student-success-card">
+            🐟 Student privacy mode is active. After submitting a name, students will not be able to see the attendance count, class list, history, or teacher controls.
+          </div>
+
+          <div class="stats teacher-only" aria-label="Attendance statistics">
+            <div class="stat" data-icon="👥">
+              <div class="label">Today Present</div>
+              <div class="value" id="todayCount">0</div>
+            </div>
+            <div class="stat" data-icon="⭐">
+              <div class="label">Called Students</div>
+              <div class="value" id="calledCount">0</div>
+            </div>
+            <div class="stat" data-icon="📅">
+              <div class="label">Saved Days</div>
+              <div class="value" id="daysCount">0</div>
+            </div>
+            <div class="stat" data-icon="🌊">
+              <div class="label">Total Entries</div>
+              <div class="value" id="totalCount">0</div>
+            </div>
+          </div>
+
+          <div class="tools teacher-only">
+            <button class="danger" id="stopAttendanceBtn" type="button">⛔ Stop Attendance</button>
+            <span class="status-pill open" id="quickAttendanceStatus">Status: OPEN</span>
+            <button class="success" id="exportBtn" type="button">📤 Export CSV</button>
+            <button class="ghost" id="printBtn" type="button">🖨️ Print Today</button>
+            <button class="ghost" id="copyBtn" type="button">📋 Copy List</button>
+            <button class="danger" id="resetTodayBtn" type="button">🔄 Renew Today</button>
+            <button class="danger" id="clearAllBtn" type="button">🗑️ Clear All</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel teacher-only">
+        <div class="panel-head">
+          <div>
+            <h2>🪸 Today’s Attendance List</h2>
+            <p class="sub">Teacher dashboard: view, search, edit, remove student names from today’s list, and mark students who have been called during class.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="Search name..." />
+            <select id="sortSelect" aria-label="Sort attendance list">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="az">Name A–Z</option>
+              <option value="za">Name Z–A</option>
+            </select>
+          </div>
+          <div class="attendance-list" id="attendanceList"></div>
+        </div>
+      </section>
+
+      <section class="panel history teacher-only">
+        <div class="panel-head">
+          <div>
+            <h2>🐚 Recent Attendance History</h2>
+            <p class="sub">The app is renewable: each date keeps its own list. Reopen this file anytime and continue using it.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="history-grid" id="historyGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <section class="dashboard-section hidden teacher-only" id="summarySection" aria-label="Teacher summary dashboard section">
+      <section class="panel summary-panel">
+        <div class="panel-head">
+          <div>
+            <h2>📊 Teacher Summary Dashboard</h2>
+            <p class="sub">A quick overview of today’s attendance status, class mode distribution, called students, and first/last submissions.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="summary-dashboard" aria-label="Teacher summary dashboard">
+            <div class="summary-card attendance-status-card" id="attendanceStatusCard">
+              <div class="summary-label">Attendance Status</div>
+              <div class="summary-value" id="summaryStatus">Open</div>
+              <div class="summary-small" id="summaryStatusNote">Students can submit now.</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">今日总人数</div>
+              <div class="summary-value" id="summaryTotal">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Live 人数</div>
+              <div class="summary-value" id="summaryLive">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">Asynchronous 人数</div>
+              <div class="summary-value" id="summaryAsync">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">已被叫名人数</div>
+              <div class="summary-value" id="summaryCalled">0</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label">未被叫名人数</div>
+              <div class="summary-value" id="summaryNotCalled">0</div>
+            </div>
+            <div class="summary-card wide">
+              <div class="summary-label">最早 Submit 的学生</div>
+              <div class="summary-value" id="summaryEarliest">—</div>
+              <div class="summary-small" id="summaryEarliestTime">No submission yet</div>
+            </div>
+            <div class="summary-card wide">
+              <div class="summary-label">最迟 Submit 的学生</div>
+              <div class="summary-value" id="summaryLatest">—</div>
+              <div class="summary-small" id="summaryLatestTime">No submission yet</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="section-back-row">
+        <button class="ghost" id="backToAttendanceFromSummaryBtn" type="button">↩️ Back to Attendance</button>
+      </div>
+    </section>
+
+    <section class="whiteboard-section hidden" id="whiteboardSection" aria-label="Class whiteboard section">
+      <section class="panel whiteboard-panel">
+        <div class="panel-head">
+          <div>
+            <h2>🌊 Class Whiteboard</h2>
+            <p class="sub">Teacher can create formatted notes, links, highlighted keywords, homework reminders, and classroom prompts. Students will see the latest whiteboard on their page.</p>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="whiteboard-display empty-board" id="whiteboardDisplay">No whiteboard notes yet.</div>
+          <div class="whiteboard-editor teacher-only">
+            <div class="whiteboard-toolbar" aria-label="Whiteboard formatting toolbar">
+              <select id="whiteboardFormat" title="Paragraph style">
+                <option value="P">Normal</option>
+                <option value="H1">Big Title</option>
+                <option value="H2">Section Title</option>
+                <option value="H3">Small Heading</option>
+              </select>
+              <select id="whiteboardFont" title="Font family">
+                <option value="Inter">Inter</option>
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Comic Sans MS">Comic Sans</option>
+                <option value="Microsoft YaHei">微软雅黑</option>
+              </select>
+              <select id="whiteboardSize" title="Font size">
+                <option value="3">Normal</option>
+                <option value="4">Medium</option>
+                <option value="5">Large</option>
+                <option value="6">Extra Large</option>
+                <option value="7">Huge</option>
+              </select>
+              <button type="button" data-command="bold"><b>B</b></button>
+              <button type="button" data-command="italic"><i>I</i></button>
+              <button type="button" data-command="underline"><u>U</u></button>
+              <button type="button" data-command="insertUnorderedList">• List</button>
+              <button type="button" data-command="insertOrderedList">1. List</button>
+              <span class="tool-label">Text</span><input type="color" id="whiteboardFontColor" value="#003b73" title="Font colour" />
+              <span class="tool-label">Highlight</span><input type="color" id="whiteboardHighlight" value="#fff3a3" title="Highlighter colour" />
+              <button type="button" id="whiteboardLinkBtn">🔗 Link</button>
+              <button type="button" id="whiteboardUnlinkBtn">Unlink</button>
+              <button type="button" id="whiteboardClearFormatBtn">Clear Format</button>
+            </div>
+            <div class="template-row" aria-label="Online classroom quick insert tools">
+              <button type="button" data-template="reminder">📌 Reminder</button>
+              <button type="button" data-template="homework">📝 Homework</button>
+              <button type="button" data-template="question">❓ Question</button>
+              <button type="button" data-template="exam">⭐ Exam Tip</button>
+              <button type="button" data-template="break">🌊 Divider</button>
+            </div>
+            <div class="whiteboard-rich-editor" id="whiteboardEditor" contenteditable="true" data-placeholder="Type your class instruction, announcement, link, question, homework, or important note here..."></div>
+            <div class="whiteboard-actions">
+              <span class="whiteboard-status" id="whiteboardSavedLabel">Whiteboard is saved locally and updates across open attendance pages.</span>
+              <button class="ghost" id="clearWhiteboardBtn" type="button">🧽 Clear Whiteboard</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-back-row">
+        <button class="ghost" id="backToAttendanceBtn" type="button">↩️ Back to Attendance</button>
+      </div>
+    </section>
+
+    <p class="footer-note">Local-only PWA • Student version hides records • Teacher version manages attendance • Whiteboard syncs across open pages • Data saved with localStorage</p>
+  </div>
+
+  <dialog id="editDialog">
+    <div class="dialog-body">
+      <h2>✏️ Edit Student Name</h2>
+      <p class="sub">Update the selected attendance name.</p>
+      <input id="editInput" type="text" maxlength="60" />
+      <div class="dialog-actions">
+        <button class="ghost" id="cancelEditBtn">Cancel</button>
+        <button class="primary" id="saveEditBtn">Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "ocean-attendance-pwa-v2";
+    const WHITEBOARD_KEY = "dw-stpm-geografi-whiteboard-v1";
+    const STOPPED_KEY = "dw-stpm-geografi-attendance-stop-v1";
+    const ROLE_KEY = "ocean-attendance-current-role";
+    const CLASS_MODE_KEY = "dw-stpm-geografi-current-class-mode";
+    const TEACHER_USERNAME = "Desmond";
+    const TEACHER_PASSWORD = "Desmond";
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const qs = (id) => document.getElementById(id);
+
+    let attendanceData = loadData();
+    let attendanceStopData = loadStopData();
+    let editingId = null;
+    let deferredInstallPrompt = null;
+    let currentRole = sessionStorage.getItem(ROLE_KEY) || null;
+    let currentClassMode = sessionStorage.getItem(CLASS_MODE_KEY) || "Live";
+    let whiteboardChannel = null;
+    let attendanceStopChannel = null;
+    try {
+      whiteboardChannel = "BroadcastChannel" in window ? new BroadcastChannel("dw-stpm-geografi-whiteboard") : null;
+    } catch (error) {
+      whiteboardChannel = null;
+    }
+    try {
+      attendanceStopChannel = "BroadcastChannel" in window ? new BroadcastChannel("dw-stpm-geografi-attendance-stop") : null;
+    } catch (error) {
+      attendanceStopChannel = null;
+    }
+
+    const elements = {
+      loginScreen: qs("loginScreen"),
+      appScreen: qs("appScreen"),
+      studentTab: qs("studentTab"),
+      teacherTab: qs("teacherTab"),
+      studentLoginPanel: qs("studentLoginPanel"),
+      teacherLoginForm: qs("teacherLoginForm"),
+      teacherUsername: qs("teacherUsername"),
+      teacherPassword: qs("teacherPassword"),
+      loginMessage: qs("loginMessage"),
+      studentEnterBtn: qs("studentEnterBtn"),
+      classModeRadios: document.querySelectorAll('input[name="classMode"]'),
+      logoutBtn: qs("logoutBtn"),
+      summaryNavBtn: qs("summaryNavBtn"),
+      whiteboardNavBtn: qs("whiteboardNavBtn"),
+      backToAttendanceFromSummaryBtn: qs("backToAttendanceFromSummaryBtn"),
+      backToAttendanceBtn: qs("backToAttendanceBtn"),
+      attendanceSection: qs("attendanceSection"),
+      summarySection: qs("summarySection"),
+      whiteboardSection: qs("whiteboardSection"),
+      activeRoleLabel: qs("activeRoleLabel"),
+      heroDescription: qs("heroDescription"),
+      form: qs("attendanceForm"),
+      nameInput: qs("nameInput"),
+      submitAttendanceBtn: qs("submitAttendanceBtn"),
+      message: qs("message"),
+      todayLabel: qs("todayLabel"),
+      timeLabel: qs("timeLabel"),
+      todayCount: qs("todayCount"),
+      calledCount: qs("calledCount"),
+      daysCount: qs("daysCount"),
+      totalCount: qs("totalCount"),
+      summaryStatus: qs("summaryStatus"),
+      summaryStatusNote: qs("summaryStatusNote"),
+      attendanceStatusCard: qs("attendanceStatusCard"),
+      summaryTotal: qs("summaryTotal"),
+      summaryLive: qs("summaryLive"),
+      summaryAsync: qs("summaryAsync"),
+      summaryCalled: qs("summaryCalled"),
+      summaryNotCalled: qs("summaryNotCalled"),
+      summaryEarliest: qs("summaryEarliest"),
+      summaryEarliestTime: qs("summaryEarliestTime"),
+      summaryLatest: qs("summaryLatest"),
+      summaryLatestTime: qs("summaryLatestTime"),
+      attendanceList: qs("attendanceList"),
+      searchInput: qs("searchInput"),
+      sortSelect: qs("sortSelect"),
+      historyGrid: qs("historyGrid"),
+      stopAttendanceBtn: qs("stopAttendanceBtn"),
+      quickAttendanceStatus: qs("quickAttendanceStatus"),
+      exportBtn: qs("exportBtn"),
+      printBtn: qs("printBtn"),
+      copyBtn: qs("copyBtn"),
+      resetTodayBtn: qs("resetTodayBtn"),
+      clearAllBtn: qs("clearAllBtn"),
+      installBtn: qs("installBtn"),
+      editDialog: qs("editDialog"),
+      editInput: qs("editInput"),
+      cancelEditBtn: qs("cancelEditBtn"),
+      saveEditBtn: qs("saveEditBtn"),
+      whiteboardDisplay: qs("whiteboardDisplay"),
+      whiteboardEditor: qs("whiteboardEditor"),
+      whiteboardFormat: qs("whiteboardFormat"),
+      whiteboardFont: qs("whiteboardFont"),
+      whiteboardSize: qs("whiteboardSize"),
+      whiteboardFontColor: qs("whiteboardFontColor"),
+      whiteboardHighlight: qs("whiteboardHighlight"),
+      whiteboardLinkBtn: qs("whiteboardLinkBtn"),
+      whiteboardUnlinkBtn: qs("whiteboardUnlinkBtn"),
+      whiteboardClearFormatBtn: qs("whiteboardClearFormatBtn"),
+      whiteboardSavedLabel: qs("whiteboardSavedLabel"),
+      clearWhiteboardBtn: qs("clearWhiteboardBtn")
+    };
+
+    function createId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function normalizeData(data) {
+      const normalized = data && typeof data === "object" ? data : {};
+      Object.keys(normalized).forEach((dateKey) => {
+        if (!Array.isArray(normalized[dateKey])) {
+          normalized[dateKey] = [];
+          return;
+        }
+        normalized[dateKey] = normalized[dateKey].map((student, index) => ({
+          id: student.id || `${dateKey}-${index}-${createId()}`,
+          name: student.name || "Unnamed Student",
+          classMode: student.classMode || "Live",
+          time: student.time || new Date().toISOString(),
+          called: student.called === true
+        }));
+      });
+      return normalized;
+    }
+
+    function loadData() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(localStorage.getItem("ocean-attendance-pwa-v1")) || {};
+        return normalizeData(stored);
+      } catch (error) {
+        console.warn("Could not load attendance data:", error);
+        return {};
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceData));
+    }
+
+
+    function loadStopData() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STOPPED_KEY)) || {};
+        return stored && typeof stored === "object" ? stored : {};
+      } catch (error) {
+        console.warn("Could not load attendance stop status:", error);
+        return {};
+      }
+    }
+
+    function saveStopData() {
+      localStorage.setItem(STOPPED_KEY, JSON.stringify(attendanceStopData));
+    }
+
+    function refreshStopData() {
+      attendanceStopData = loadStopData();
+      return attendanceStopData;
+    }
+
+    function isTodayStopped() {
+      refreshStopData();
+      return attendanceStopData[todayKey()] === true;
+    }
+
+    function setTodayStopped(stopped) {
+      attendanceStopData[todayKey()] = stopped === true;
+      saveStopData();
+      window.dispatchEvent(new CustomEvent("attendanceStopChanged"));
+      if (attendanceStopChannel) {
+        attendanceStopChannel.postMessage({
+          type: "attendance-stop-update",
+          date: todayKey(),
+          stopped: stopped === true
+        });
+      }
+    }
+
+    function updateAttendanceGate() {
+      const stopped = isTodayStopped();
+      if (elements.stopAttendanceBtn) {
+        elements.stopAttendanceBtn.textContent = stopped ? "✅ Reopen Attendance" : "⛔ Stop Attendance";
+        elements.stopAttendanceBtn.classList.toggle("stop-active", stopped);
+        elements.stopAttendanceBtn.title = stopped ? "Allow students to submit attendance again" : "Stop students from submitting attendance";
+      }
+
+      if (elements.quickAttendanceStatus) {
+        elements.quickAttendanceStatus.textContent = stopped ? "Status: CLOSE" : "Status: OPEN";
+        elements.quickAttendanceStatus.classList.toggle("closed", stopped);
+        elements.quickAttendanceStatus.classList.toggle("open", !stopped);
+      }
+
+      if (currentRole === "student") {
+        const submitButton = elements.submitAttendanceBtn || elements.form.querySelector("button[type='submit']");
+        elements.nameInput.disabled = stopped;
+        submitButton.disabled = stopped;
+        if (stopped) {
+          showMessage("⛔ Attendance submission has been stopped by the teacher.", "error");
+        } else if (elements.message && elements.message.textContent.includes("Attendance submission has been stopped")) {
+          hideMessage();
+        }
+      }
+    }
+
+    function toggleAttendanceStop() {
+      if (!requireTeacher()) return;
+      const nextStatus = !isTodayStopped();
+      setTodayStopped(nextStatus);
+      showMessage(nextStatus ? "⛔ Attendance submission is now stopped. Students cannot submit names." : "✅ Attendance submission has reopened. Students can submit names again.", nextStatus ? "error" : "success");
+      renderAll();
+    }
+
+
+    function loadWhiteboard() {
+      return localStorage.getItem(WHITEBOARD_KEY) || "";
+    }
+
+    function escapeHTML(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeWhiteboardHTML(value) {
+      const raw = String(value || "");
+      if (!raw.trim()) return "";
+      const looksLikeHTML = /<\/?[a-z][\s\S]*>/i.test(raw);
+      return looksLikeHTML ? raw : escapeHTML(raw).replace(/\n/g, "<br>");
+    }
+
+    function safeWhiteboardURL(value) {
+      const url = String(value || "").trim();
+      if (!url) return "";
+      const withProtocol = /^(https?:|mailto:|tel:)/i.test(url) ? url : `https://${url}`;
+      if (/^(https?:|mailto:|tel:)/i.test(withProtocol) && !/^(javascript:|data:|blob:|file:)/i.test(withProtocol)) {
+        return withProtocol;
+      }
+      return "";
+    }
+
+    function sanitizeWhiteboardHTML(html) {
+      const template = document.createElement("template");
+      template.innerHTML = normalizeWhiteboardHTML(html);
+      template.content.querySelectorAll("script, style, iframe, object, embed, form, input, button").forEach(node => node.remove());
+      template.content.querySelectorAll("*").forEach(node => {
+        [...node.attributes].forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const value = attr.value || "";
+          if (name.startsWith("on")) node.removeAttribute(attr.name);
+          if (["download", "formaction"].includes(name)) node.removeAttribute(attr.name);
+          if ((name === "href" || name === "src") && /^(\s*javascript:|\s*data:|\s*blob:|\s*file:)/i.test(value)) node.removeAttribute(attr.name);
+        });
+        if (node.tagName === "A") {
+          const safeHref = safeWhiteboardURL(node.getAttribute("href") || "");
+          if (safeHref) {
+            node.setAttribute("href", safeHref);
+            node.setAttribute("target", "_blank");
+            node.setAttribute("rel", "noopener noreferrer");
+          } else {
+            node.removeAttribute("href");
+            node.removeAttribute("target");
+            node.removeAttribute("rel");
+          }
+          node.removeAttribute("download");
+        }
+      });
+      return template.innerHTML;
+    }
+
+    function getWhiteboardHTML() {
+      return elements.whiteboardEditor ? sanitizeWhiteboardHTML(elements.whiteboardEditor.innerHTML) : sanitizeWhiteboardHTML(loadWhiteboard());
+    }
+
+    function saveWhiteboard(value, shouldBroadcast = true) {
+      const clean = sanitizeWhiteboardHTML(value);
+      localStorage.setItem(WHITEBOARD_KEY, clean);
+      renderWhiteboard(clean);
+      if (shouldBroadcast && whiteboardChannel) {
+        whiteboardChannel.postMessage({ type: "whiteboard-update", value: clean });
+      }
+    }
+
+    function renderWhiteboard(value = loadWhiteboard()) {
+      const html = sanitizeWhiteboardHTML(value || "");
+      if (elements.whiteboardEditor && elements.whiteboardEditor.innerHTML !== html && document.activeElement !== elements.whiteboardEditor) {
+        elements.whiteboardEditor.innerHTML = html;
+      }
+      if (elements.whiteboardDisplay) {
+        if (html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim()) {
+          elements.whiteboardDisplay.innerHTML = html;
+          elements.whiteboardDisplay.classList.remove("empty-board");
+        } else {
+          elements.whiteboardDisplay.textContent = "No whiteboard notes yet.";
+          elements.whiteboardDisplay.classList.add("empty-board");
+        }
+      }
+      if (elements.whiteboardSavedLabel) {
+        elements.whiteboardSavedLabel.textContent = html.replace(/<[^>]*>/g, "").trim()
+          ? `Last updated: ${new Date().toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`
+          : "Whiteboard is saved locally and updates across open attendance pages.";
+      }
+    }
+
+    function focusWhiteboardEditor() {
+      if (!elements.whiteboardEditor) return;
+      elements.whiteboardEditor.focus();
+    }
+
+    function applyWhiteboardCommand(command, value = null) {
+      if (!requireTeacher()) return;
+      focusWhiteboardEditor();
+      document.execCommand(command, false, value);
+      saveWhiteboard(getWhiteboardHTML());
+    }
+
+    function insertWhiteboardHTML(html) {
+      if (!requireTeacher()) return;
+      focusWhiteboardEditor();
+      document.execCommand("insertHTML", false, html);
+      saveWhiteboard(getWhiteboardHTML());
+    }
+
+    function insertWhiteboardTemplate(type) {
+      const templates = {
+        reminder: '<div style="padding:10px 12px;border-left:5px solid #0077b6;background:#eaf8ff;border-radius:14px;margin:8px 0;"><b>📌 Reminder:</b> Type your class announcement here.</div>',
+        homework: '<div style="padding:10px 12px;border-left:5px solid #00a896;background:#ecfff8;border-radius:14px;margin:8px 0;"><b>📝 Homework:</b> Complete the task before next class.</div>',
+        question: '<div style="padding:10px 12px;border-left:5px solid #f77f00;background:#fff7e6;border-radius:14px;margin:8px 0;"><b>❓ Question:</b> Type the question students need to answer here.</div>',
+        exam: '<div style="padding:10px 12px;border-left:5px solid #5a189a;background:#f6edff;border-radius:14px;margin:8px 0;"><b>⭐ Exam Tip:</b> Focus on keywords, concepts, and examples.</div>',
+        break: '<hr style="border:0;border-top:3px dashed #90e0ef;margin:16px 0;" />'
+      };
+      insertWhiteboardHTML(templates[type] || "");
+    }
+
+    function ensureToday() {
+      const key = todayKey();
+      if (!attendanceData[key]) attendanceData[key] = [];
+      attendanceData = normalizeData(attendanceData);
+      return attendanceData[key];
+    }
+
+    function cleanName(value) {
+      return String(value || "")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getTypedStudentName() {
+      const typed = cleanName(elements.nameInput.value);
+      const placeholder = cleanName(elements.nameInput.getAttribute("placeholder"));
+      if (!typed || typed.toLowerCase() === placeholder.toLowerCase() || typed.toLowerCase() === "type student name here") {
+        return "";
+      }
+      return typed;
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString + "T00:00:00").toLocaleDateString(undefined, {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function formatTime(iso) {
+      return new Date(iso).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function showMessage(text, type = "normal") {
+      elements.message.textContent = text;
+      elements.message.style.color = type === "error" ? "#ef476f" : type === "success" ? "#008f70" : "#4b7180";
+    }
+
+    function showLoginMessage(text, type = "normal") {
+      elements.loginMessage.textContent = text;
+      elements.loginMessage.style.color = type === "error" ? "#ef476f" : type === "success" ? "#008f70" : "#4b7180";
+    }
+
+    function getSelectedClassMode() {
+      const selected = document.querySelector('input[name="classMode"]:checked');
+      return selected ? selected.value : "Live";
+    }
+
+    function modeLabel(mode) {
+      if (mode === "Asynchronous") return "🎬 Asynchronous / 非同步上课";
+      if (mode === "Live") return "🔴 Live / 直播上课";
+      return mode || "Not specified";
+    }
+
+    function setLoginTab(tab) {
+      const teacher = tab === "teacher";
+      elements.studentTab.classList.toggle("active", !teacher);
+      elements.teacherTab.classList.toggle("active", teacher);
+      elements.studentLoginPanel.classList.toggle("hidden", teacher);
+      elements.teacherLoginForm.classList.toggle("hidden", !teacher);
+      if (teacher) setTimeout(() => elements.teacherUsername.focus(), 60);
+    }
+
+    function showAppSection(section) {
+      const showSummary = section === "summary";
+      const showWhiteboard = section === "whiteboard";
+      elements.attendanceSection.classList.toggle("hidden", showSummary || showWhiteboard);
+      elements.summarySection.classList.toggle("hidden", !showSummary);
+      elements.whiteboardSection.classList.toggle("hidden", !showWhiteboard);
+      elements.summaryNavBtn.classList.toggle("active", showSummary);
+      elements.whiteboardNavBtn.classList.toggle("active", showWhiteboard);
+      elements.summaryNavBtn.textContent = showSummary ? "🗂️ Attendance Section" : "📊 Summary Dashboard";
+      elements.whiteboardNavBtn.textContent = showWhiteboard ? "🗂️ Attendance Section" : "📝 Class Whiteboard";
+      if (showSummary) renderSummaryDashboard();
+      renderWhiteboard();
+      if (showWhiteboard && currentRole === "teacher" && elements.whiteboardEditor) {
+        setTimeout(() => elements.whiteboardEditor.focus(), 80);
+      }
+    }
+
+    function enterApp(role) {
+      currentRole = role;
+      sessionStorage.setItem(ROLE_KEY, role);
+      elements.loginScreen.classList.add("hidden");
+      elements.appScreen.classList.remove("hidden");
+      document.body.classList.toggle("student-mode", role === "student");
+      document.body.classList.toggle("teacher-mode", role === "teacher");
+      elements.activeRoleLabel.textContent = role === "teacher" ? "🧑‍🏫 Teacher Dashboard" : "🐟 Student Submit Mode";
+      elements.heroDescription.textContent = role === "teacher"
+        ? "Teacher mode can view today’s count, remove names, mark called students, renew attendance, export CSV, print, copy lists, and clear records."
+        : `Student mode only allows students to submit their own attendance name. Selected class mode: ${modeLabel(currentClassMode)}. Counts, lists, and history are hidden.`;
+      const submitButton = elements.submitAttendanceBtn || elements.form.querySelector("button[type='submit']");
+      const stoppedOnEntry = role === "student" && isTodayStopped();
+      elements.nameInput.disabled = stoppedOnEntry;
+      submitButton.disabled = stoppedOnEntry;
+      if (!stoppedOnEntry) elements.nameInput.focus();
+      showMessage(stoppedOnEntry ? "⛔ Attendance is CLOSE now. Please wait for the teacher to reopen attendance." : "Ready for today’s class attendance. Different names can submit; duplicate names are not allowed.", stoppedOnEntry ? "error" : "normal");
+      showAppSection("attendance");
+      renderAll();
+    }
+
+    function logout() {
+      currentRole = null;
+      sessionStorage.removeItem(ROLE_KEY);
+      elements.appScreen.classList.add("hidden");
+      showAppSection("attendance");
+      elements.loginScreen.classList.remove("hidden");
+      document.body.classList.remove("student-mode", "teacher-mode");
+      showLoginMessage("Teacher login is protected.", "normal");
+      elements.teacherPassword.value = "";
+      currentClassMode = "Live";
+      sessionStorage.removeItem(CLASS_MODE_KEY);
+      elements.classModeRadios.forEach((radio) => { radio.checked = radio.value === "Live"; });
+      setLoginTab("student");
+    }
+
+    function renderDateTime() {
+      const now = new Date();
+      elements.todayLabel.textContent = now.toLocaleDateString(undefined, {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      elements.timeLabel.textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function renderStats() {
+      if (currentRole !== "teacher") return;
+      const today = ensureToday();
+      const dayKeys = Object.keys(attendanceData).filter((key) => attendanceData[key]?.length);
+      const total = dayKeys.reduce((sum, key) => sum + attendanceData[key].length, 0);
+      elements.todayCount.textContent = today.length;
+      elements.calledCount.textContent = today.filter((student) => student.called === true).length;
+      elements.daysCount.textContent = dayKeys.length;
+      elements.totalCount.textContent = total;
+    }
+
+
+
+    function renderSummaryDashboard() {
+      if (currentRole !== "teacher") return;
+      const today = ensureToday();
+      const liveCount = today.filter((student) => student.classMode === "Live").length;
+      const asyncCount = today.filter((student) => student.classMode === "Asynchronous").length;
+      const calledCount = today.filter((student) => student.called === true).length;
+      const notCalledCount = today.length - calledCount;
+      const sortedByTime = [...today].sort((a, b) => new Date(a.time) - new Date(b.time));
+      const earliest = sortedByTime[0] || null;
+      const latest = sortedByTime[sortedByTime.length - 1] || null;
+      const stopped = isTodayStopped();
+
+      elements.summaryTotal.textContent = today.length;
+      elements.summaryLive.textContent = liveCount;
+      elements.summaryAsync.textContent = asyncCount;
+      elements.summaryCalled.textContent = calledCount;
+      elements.summaryNotCalled.textContent = notCalledCount;
+      elements.summaryEarliest.textContent = earliest ? earliest.name : "—";
+      elements.summaryEarliestTime.textContent = earliest ? `${modeLabel(earliest.classMode)} • ${formatTime(earliest.time)}` : "No submission yet";
+      elements.summaryLatest.textContent = latest ? latest.name : "—";
+      elements.summaryLatestTime.textContent = latest ? `${modeLabel(latest.classMode)} • ${formatTime(latest.time)}` : "No submission yet";
+      elements.summaryStatus.textContent = stopped ? "Close" : "Open";
+      elements.summaryStatusNote.textContent = stopped ? "Students cannot submit now." : "Students can submit now.";
+      elements.attendanceStatusCard.classList.toggle("closed", stopped);
+      elements.attendanceStatusCard.classList.toggle("open", !stopped);
+    }
+
+    function getFilteredToday() {
+      const query = elements.searchInput.value.trim().toLowerCase();
+      const sort = elements.sortSelect.value;
+      let list = ensureToday().map((student, sourceIndex) => ({ ...student, sourceIndex }));
+      if (query) list = list.filter((student) => student.name.toLowerCase().includes(query));
+      if (sort === "newest") list.sort((a, b) => new Date(b.time) - new Date(a.time));
+      if (sort === "oldest") list.sort((a, b) => new Date(a.time) - new Date(b.time));
+      if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+      if (sort === "za") list.sort((a, b) => b.name.localeCompare(a.name));
+      return list;
+    }
+
+    function renderList() {
+      if (currentRole !== "teacher") return;
+      const list = getFilteredToday();
+      elements.attendanceList.innerHTML = "";
+
+      if (!list.length) {
+        elements.attendanceList.innerHTML = `
+          <div class="empty">
+            <strong>🐳 No attendance yet.</strong><br />
+            Students can type their names to appear in today’s ocean list.
+          </div>
+        `;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      list.forEach((student, index) => {
+        const item = document.createElement("div");
+        item.className = `student${student.called ? " called-student" : ""}`;
+        item.innerHTML = `
+          <div class="avatar">${index + 1}</div>
+          <div>
+            <div class="student-name"></div>
+            <div class="student-time">Submitted at ${formatTime(student.time)}</div>
+            <div class="mode-chip">${modeLabel(student.classMode)}</div>
+            ${student.called ? '<div class="called-badge">⭐ Called in class</div>' : ''}
+          </div>
+          <div class="mini-actions">
+            <button class="ghost called-btn ${student.called ? 'active' : ''}" title="Mark as called in class" data-action="toggleCalled" data-id="${student.id}">⭐</button>
+            <button class="ghost" title="Edit" data-action="edit" data-id="${student.id}">✏️</button>
+            <button class="danger remove-btn" type="button" title="Remove student from today's attendance" data-action="delete" data-id="${student.id}" data-index="${student.sourceIndex}" onclick="window.removeAttendanceByIndex(this.dataset.index); return false;">🗑️ Remove</button>
+          </div>
+        `;
+        item.querySelector(".student-name").textContent = student.name;
+        fragment.appendChild(item);
+      });
+      elements.attendanceList.appendChild(fragment);
+    }
+
+    function renderHistory() {
+      if (currentRole !== "teacher") return;
+      const keys = Object.keys(attendanceData)
+        .filter((key) => attendanceData[key]?.length)
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 8);
+
+      elements.historyGrid.innerHTML = "";
+      if (!keys.length) {
+        elements.historyGrid.innerHTML = `<div class="empty">No previous attendance records yet.</div>`;
+        return;
+      }
+
+      keys.forEach((key) => {
+        const card = document.createElement("div");
+        card.className = "history-card";
+        const liveCount = attendanceData[key].filter((student) => student.classMode === "Live").length;
+        const asyncCount = attendanceData[key].filter((student) => student.classMode === "Asynchronous").length;
+        const calledCount = attendanceData[key].filter((student) => student.called === true).length;
+        card.innerHTML = `
+          <strong>${formatDate(key)}</strong>
+          <span>${attendanceData[key].length} student(s) present</span>
+          <div class="mode-chip">🔴 Live: ${liveCount} | 🎬 Async: ${asyncCount} | ⭐ Called: ${calledCount}</div>
+        `;
+        elements.historyGrid.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      ensureToday();
+      renderDateTime();
+      renderWhiteboard();
+      renderStats();
+      renderSummaryDashboard();
+      updateAttendanceGate();
+      renderList();
+      renderHistory();
+      saveData();
+    }
+
+    function addAttendance(name) {
+      if (currentRole === "student" && isTodayStopped()) {
+        showMessage("⛔ Attendance is stopped for students. Please wait for the teacher to reopen attendance.", "error");
+        updateAttendanceGate();
+        return;
+      }
+      const today = ensureToday();
+      const exists = today.some((student) => student.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        showMessage(`⚠️ ${name} has already submitted attendance today.`, "error");
+        return;
+      }
+
+      const classMode = currentRole === "student" ? currentClassMode : "Teacher Entry";
+      today.push({ id: createId(), name, classMode, time: new Date().toISOString(), called: false });
+      elements.nameInput.value = "";
+
+      if (currentRole === "student") {
+        elements.nameInput.disabled = false;
+        (elements.submitAttendanceBtn || elements.form.querySelector("button[type='submit']")).disabled = false;
+        elements.nameInput.focus();
+        showMessage(`✅ Attendance submitted successfully. Thank you, ${name}. Mode: ${modeLabel(classMode)}. Different names can continue to submit today.`, "success");
+      } else {
+        showMessage(`✅ Attendance submitted for ${name}.`, "success");
+      }
+      renderAll();
+    }
+
+    function requireTeacher() {
+      if (currentRole !== "teacher") {
+        showMessage("Teacher access is required for this action.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function toggleCalled(id) {
+      if (!requireTeacher()) return;
+      const selected = ensureToday().find((student) => student.id === id);
+      if (!selected) return;
+      selected.called = !selected.called;
+      showMessage(selected.called ? `⭐ ${selected.name} has been marked as called in class.` : `☆ ${selected.name} has been unmarked.`, "success");
+      renderAll();
+    }
+
+    function removeAttendanceByIndex(index) {
+      if (!requireTeacher()) return;
+      const key = todayKey();
+      const today = ensureToday();
+      const selectedIndex = Number(index);
+      if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= today.length) {
+        showMessage("Could not find this student record. Please refresh the page and try again.", "error");
+        return;
+      }
+      const selected = today[selectedIndex];
+      // Remove instantly to avoid browser popup/cached confirm issues.
+      attendanceData[key].splice(selectedIndex, 1);
+      saveData();
+      showMessage(`🗑️ Removed ${selected.name}.`, "success");
+      renderAll();
+    }
+
+    function deleteAttendance(id, index) {
+      if (index !== undefined && index !== null && index !== "") {
+        removeAttendanceByIndex(index);
+        return;
+      }
+      if (!requireTeacher()) return;
+      const today = ensureToday();
+      const selectedIndex = today.findIndex((student) => String(student.id) === String(id));
+      removeAttendanceByIndex(selectedIndex);
+    }
+
+    window.removeAttendanceByIndex = removeAttendanceByIndex;
+
+    function openEditDialog(id) {
+      if (!requireTeacher()) return;
+      const selected = ensureToday().find((student) => student.id === id);
+      if (!selected) return;
+      editingId = id;
+      elements.editInput.value = selected.name;
+      elements.editDialog.showModal();
+      elements.editInput.focus();
+    }
+
+    function saveEdit() {
+      if (!requireTeacher()) return;
+      const newName = cleanName(elements.editInput.value);
+      if (!newName) return;
+      const today = ensureToday();
+      const duplicate = today.some((student) => student.id !== editingId && student.name.toLowerCase() === newName.toLowerCase());
+      if (duplicate) {
+        alert("This name already exists in today's attendance list.");
+        return;
+      }
+      const selected = today.find((student) => student.id === editingId);
+      if (selected) selected.name = newName;
+      elements.editDialog.close();
+      editingId = null;
+      showMessage("✏️ Name updated successfully.", "success");
+      renderAll();
+    }
+
+    function exportCSV() {
+      if (!requireTeacher()) return;
+      const rows = [["Date", "Name", "Class Mode", "Called in Class", "Submitted Time"]];
+      Object.keys(attendanceData).sort().forEach((date) => {
+        attendanceData[date].forEach((student) => rows.push([date, student.name, modeLabel(student.classMode), student.called ? "Yes" : "No", new Date(student.time).toLocaleString()]));
+      });
+
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `dw-stpm-geografi-attendance-${todayKey()}.csv`;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 250);
+      showMessage("📤 CSV file exported.", "success");
+    }
+
+    async function copyTodayList() {
+      if (!requireTeacher()) return;
+      const today = ensureToday();
+      if (!today.length) {
+        showMessage("No names to copy yet.", "error");
+        return;
+      }
+      const text = `Attendance for ${formatDate(todayKey())}\n` + today.map((student, i) => `${i + 1}. ${student.name} - ${modeLabel(student.classMode)} - ${student.called ? "⭐ Called" : "Not called"} - ${formatTime(student.time)}`).join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showMessage("📋 Today’s attendance list copied.", "success");
+      } catch {
+        prompt("Copy this attendance list:", text);
+      }
+    }
+
+    function resetToday() {
+      if (!requireTeacher()) return;
+      const key = todayKey();
+      ensureToday();
+      attendanceData[key] = [];
+      setTodayStopped(false);
+      saveData();
+      elements.nameInput.disabled = false;
+      (elements.submitAttendanceBtn || elements.form.querySelector("button[type='submit']")).disabled = false;
+      showMessage("🔄 Today’s attendance has been renewed. Students can submit again for today.", "success");
+      renderAll();
+    }
+
+    function clearAll() {
+      if (!requireTeacher()) return;
+      attendanceData = {};
+      attendanceStopData = {};
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceData));
+      localStorage.removeItem("ocean-attendance-pwa-v1");
+      setTodayStopped(false);
+      elements.nameInput.disabled = false;
+      (elements.submitAttendanceBtn || elements.form.querySelector("button[type='submit']")).disabled = false;
+      showMessage("🗑️ All saved attendance records have been cleared. Attendance status is OPEN again.", "success");
+      renderAll();
+    }
+
+    function createBubbles() {
+      const container = qs("bubbles");
+      for (let i = 0; i < 28; i++) {
+        const bubble = document.createElement("span");
+        const size = Math.random() * 34 + 10;
+        bubble.className = "bubble";
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${Math.random() * 100}%`;
+        bubble.style.animationDuration = `${Math.random() * 9 + 7}s`;
+        bubble.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(bubble);
+      }
+    }
+
+    function setupPWA() {
+      // Clean up old Blob-based service workers/caches that can cause stale pages or accidental download prompts in local testing.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations()
+          .then((registrations) => registrations.forEach((registration) => registration.unregister()))
+          .catch(() => {});
+      }
+      if ("caches" in window) {
+        caches.keys()
+          .then((keys) => keys.filter((key) => key.includes("ocean-attendance") || key.includes("dw-stpm")).forEach((key) => caches.delete(key)))
+          .catch(() => {});
+      }
+
+      const manifest = {
+        name: "DW STPM GEOGRAFI ONLINE TUITION ATTENDANCE RECORD",
+        short_name: "DW Attendance",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#caf0f8",
+        theme_color: "#0077b6",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230077b6'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='92' font-family='Arial'%3E%F0%9F%8C%8A%3C/text%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+
+      const manifestDataURL = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+      let link = document.querySelector('link[rel="manifest"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "manifest";
+        document.head.appendChild(link);
+      }
+      link.href = manifestDataURL;
+    }
+
+    function preventAccidentalDownloads(event) {
+      const link = event.target.closest && event.target.closest("a");
+      if (!link) return;
+      const insideWhiteboard = link.closest("#whiteboardDisplay") || link.closest("#whiteboardEditor");
+      if (!insideWhiteboard) return; // Do not block teacher tools such as Export CSV.
+      const href = link.getAttribute("href") || "";
+      if (link.hasAttribute("download") || /^(blob:|data:|file:|javascript:)/i.test(href.trim())) {
+        event.preventDefault();
+        link.removeAttribute("download");
+        showMessage("Download-style links are blocked inside the classroom whiteboard for safety.", "error");
+        return;
+      }
+      if (link.closest("#whiteboardDisplay")) {
+        event.preventDefault();
+        window.open(link.href, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    elements.studentTab.addEventListener("click", () => setLoginTab("student"));
+    elements.teacherTab.addEventListener("click", () => setLoginTab("teacher"));
+    elements.studentEnterBtn.addEventListener("click", () => {
+      currentClassMode = getSelectedClassMode();
+      sessionStorage.setItem(CLASS_MODE_KEY, currentClassMode);
+      enterApp("student");
+    });
+    elements.teacherLoginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = elements.teacherUsername.value.trim();
+      const password = elements.teacherPassword.value.trim();
+      if (username === TEACHER_USERNAME && password === TEACHER_PASSWORD) {
+        showLoginMessage("Login successful.", "success");
+        enterApp("teacher");
+      } else {
+        showLoginMessage("Incorrect username or password.", "error");
+      }
+    });
+    elements.logoutBtn.addEventListener("click", logout);
+    elements.summaryNavBtn.addEventListener("click", () => {
+      const isSummaryOpen = !elements.summarySection.classList.contains("hidden");
+      showAppSection(isSummaryOpen ? "attendance" : "summary");
+    });
+    elements.whiteboardNavBtn.addEventListener("click", () => {
+      const isWhiteboardOpen = !elements.whiteboardSection.classList.contains("hidden");
+      showAppSection(isWhiteboardOpen ? "attendance" : "whiteboard");
+    });
+    elements.backToAttendanceFromSummaryBtn.addEventListener("click", () => showAppSection("attendance"));
+    elements.backToAttendanceBtn.addEventListener("click", () => showAppSection("attendance"));
+
+    function submitAttendanceEntry(event) {
+      if (event) event.preventDefault();
+      refreshStopData();
+      if (currentRole === "student" && isTodayStopped()) {
+        elements.nameInput.disabled = true;
+        (elements.submitAttendanceBtn || elements.form.querySelector("button[type='submit']")).disabled = true;
+        showMessage("⛔ Attendance has been stopped by the teacher. You cannot submit now.", "error");
+        return;
+      }
+      const name = getTypedStudentName();
+      if (!name) {
+        elements.nameInput.value = "";
+        elements.nameInput.focus();
+        showMessage("Please type a student name before submitting.", "error");
+        return;
+      }
+      addAttendance(name);
+    }
+
+    elements.form.addEventListener("submit", submitAttendanceEntry);
+
+    elements.nameInput.addEventListener("input", () => {
+      const typed = cleanName(elements.nameInput.value);
+      const placeholder = cleanName(elements.nameInput.getAttribute("placeholder"));
+      if (typed.toLowerCase() === placeholder.toLowerCase() || typed.toLowerCase() === "type student name here") {
+        elements.nameInput.value = "";
+      }
+    });
+
+    elements.attendanceList.addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const { action, id, index } = button.dataset;
+      if (action === "toggleCalled") toggleCalled(id);
+      if (action === "edit") openEditDialog(id);
+      if (action === "delete") deleteAttendance(id, index);
+    });
+
+    elements.searchInput.addEventListener("input", renderList);
+    elements.sortSelect.addEventListener("change", renderList);
+    // Stop button uses onclick below to avoid double-toggle bugs in local HTML browsers.
+    elements.exportBtn.addEventListener("click", exportCSV);
+    elements.printBtn.addEventListener("click", () => { if (requireTeacher()) window.print(); });
+    elements.copyBtn.addEventListener("click", copyTodayList);
+    elements.resetTodayBtn.addEventListener("click", resetToday);
+    elements.clearAllBtn.addEventListener("click", clearAll);
+    if (elements.whiteboardEditor) {
+      elements.whiteboardEditor.addEventListener("input", () => {
+        saveWhiteboard(getWhiteboardHTML());
+      });
+      elements.whiteboardEditor.addEventListener("paste", () => {
+        setTimeout(() => saveWhiteboard(getWhiteboardHTML()), 0);
+      });
+    }
+    document.querySelectorAll(".whiteboard-toolbar button[data-command]").forEach(button => {
+      button.addEventListener("click", () => applyWhiteboardCommand(button.dataset.command));
+    });
+    if (elements.whiteboardFormat) {
+      elements.whiteboardFormat.addEventListener("change", () => applyWhiteboardCommand("formatBlock", elements.whiteboardFormat.value));
+    }
+    if (elements.whiteboardFont) {
+      elements.whiteboardFont.addEventListener("change", () => applyWhiteboardCommand("fontName", elements.whiteboardFont.value));
+    }
+    if (elements.whiteboardSize) {
+      elements.whiteboardSize.addEventListener("change", () => applyWhiteboardCommand("fontSize", elements.whiteboardSize.value));
+    }
+    if (elements.whiteboardFontColor) {
+      elements.whiteboardFontColor.addEventListener("input", () => applyWhiteboardCommand("foreColor", elements.whiteboardFontColor.value));
+    }
+    if (elements.whiteboardHighlight) {
+      elements.whiteboardHighlight.addEventListener("input", () => applyWhiteboardCommand("hiliteColor", elements.whiteboardHighlight.value));
+    }
+    if (elements.whiteboardLinkBtn) {
+      elements.whiteboardLinkBtn.addEventListener("click", () => {
+        if (!requireTeacher()) return;
+        const url = prompt("Paste the link URL:");
+        const cleanUrl = safeWhiteboardURL(url);
+        if (!cleanUrl) {
+          showMessage("Please insert a valid http/https link.", "error");
+          return;
+        }
+        applyWhiteboardCommand("createLink", cleanUrl);
+      });
+    }
+    if (elements.whiteboardUnlinkBtn) {
+      elements.whiteboardUnlinkBtn.addEventListener("click", () => applyWhiteboardCommand("unlink"));
+    }
+    if (elements.whiteboardClearFormatBtn) {
+      elements.whiteboardClearFormatBtn.addEventListener("click", () => applyWhiteboardCommand("removeFormat"));
+    }
+    document.querySelectorAll(".template-row button[data-template]").forEach(button => {
+      button.addEventListener("click", () => insertWhiteboardTemplate(button.dataset.template));
+    });
+    if (elements.clearWhiteboardBtn) {
+      elements.clearWhiteboardBtn.addEventListener("click", () => {
+        if (!requireTeacher()) return;
+        saveWhiteboard("");
+        showMessage("🧽 Whiteboard has been cleared.", "success");
+      });
+    }
+    window.addEventListener("storage", (event) => {
+      if (event.key === WHITEBOARD_KEY) renderWhiteboard(event.newValue || "");
+      if (event.key === STOPPED_KEY) {
+        refreshStopData();
+        renderSummaryDashboard();
+        updateAttendanceGate();
+      }
+    });
+    window.addEventListener("attendanceStopChanged", () => {
+      refreshStopData();
+      renderSummaryDashboard();
+      updateAttendanceGate();
+    });
+    if (attendanceStopChannel) {
+      attendanceStopChannel.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "attendance-stop-update") {
+          refreshStopData();
+          renderSummaryDashboard();
+          updateAttendanceGate();
+        }
+      });
+    }
+    if (whiteboardChannel) {
+      whiteboardChannel.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "whiteboard-update") {
+          renderWhiteboard(event.data.value || "");
+        }
+      });
+    }
+    // Direct onclick fallback for local-file browsers or cached event binding issues.
+    elements.stopAttendanceBtn.onclick = toggleAttendanceStop;
+    elements.cancelEditBtn.addEventListener("click", () => elements.editDialog.close());
+    elements.saveEditBtn.addEventListener("click", saveEdit);
+    elements.editInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") saveEdit();
+    });
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (elements.installBtn) elements.installBtn.hidden = false;
+    });
+
+    document.addEventListener("click", preventAccidentalDownloads, true);
+
+    if (elements.installBtn) {
+      elements.installBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        elements.installBtn.hidden = true;
+      });
+    }
+
+    function periodicSync() {
+      renderDateTime();
+      updateAttendanceGate();
+      if (currentRole === "teacher") renderSummaryDashboard();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) periodicSync();
+    });
+    window.addEventListener("focus", periodicSync);
+
+    elements.classModeRadios.forEach((radio) => { radio.checked = radio.value === currentClassMode; });
+    createBubbles();
+    setupPWA();
+    renderWhiteboard();
+    renderDateTime();
+    setInterval(periodicSync, 1000);
+    if (currentRole === "teacher" || currentRole === "student") enterApp(currentRole);
+  </script>
+</body>
+</html>
